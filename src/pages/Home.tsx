@@ -37,7 +37,7 @@ function MapPic({ map, homes }: { map: SgMap; homes: Listings }) {
 const GIC = [
   'Quantitative trading infrastructure for portfolio allocation: Black-Litterman and GARCH models, with Cython and NLopt for fast approximations of MSCI Barra risk metrics.',
   'A production risk and liquidity platform that tracks projected commitments and net deployment.',
-  'Full stack: React and TypeScript, Python, PostgreSQL, SQL Server and Oracle, Airflow pipelines, with Jenkins, Terraform and Datadog.',
+  'Full stack: React and TypeScript, Python, PostgreSQL, SQL Server and Oracle, Airflow pipelines, with Jenkins, Terraform, Playwright and Datadog.',
   'With quant researchers and portfolio managers, an AI tool that generates dashboards (ChatGPT and Tesseract OCR).',
 ];
 
@@ -159,10 +159,10 @@ export default function Home() {
                 <tbody>
                   <tr><td style={{ width: '30%' }}><b>Singapore Management University</b><div className="mute small">2018 – 2022</div></td>
                     <td>BSc Information Systems<div className="mute small">Majors in Software Development and Business Analytics</div></td></tr>
-                  <tr><td><b>Python</b></td><td>pandas, NumPy, FastAPI, LangChain</td></tr>
-                  <tr><td><b>Front end</b></td><td>React and TypeScript: Ant Design, Highcharts, Handsontable, TanStack Query, Jotai, Redux</td></tr>
+                  <tr><td><b>Python</b></td><td>pandas, NumPy, FastAPI, LangChain, Jinja templating</td></tr>
+                  <tr><td><b>Front end</b></td><td>React and TypeScript (Ant Design, Highcharts, Handsontable, TanStack Query, Jotai, Redux), htmx, DaisyUI</td></tr>
                   <tr><td><b>Data</b></td><td>PostgreSQL, SQL Server, Oracle; Airflow pipelines; AWS S3, EKS, Fargate, Iceberg</td></tr>
-                  <tr><td><b>Operations</b></td><td>Jenkins CI/CD, Terraform, Linux, Datadog</td></tr>
+                  <tr><td><b>Operations</b></td><td>Jenkins CI/CD, Terraform, Linux, Datadog; Playwright for end-to-end tests and workflow automation</td></tr>
                   <tr><td><b>Quant</b></td><td>GARCH, Black-Litterman, Cython, NLopt</td></tr>
                 </tbody>
               </table>
