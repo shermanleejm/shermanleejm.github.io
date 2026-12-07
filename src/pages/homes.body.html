@@ -1,0 +1,75 @@
+<header class="top band"><div class="in">
+  <a class="back" href="#/">← All projects</a>
+  <h1 id="finding">Loading the listings…</h1>
+  <p class="lede" id="lede">Homes of 1,500 sqft or more, priced forward to the move.</p>
+  <div class="figs">
+    <div><b id="fMax">–</b><span id="fMaxL">Highest price at the move</span></div>
+    <div><b id="fCondo">–</b><span>That budget in today's condo prices</span></div>
+    <div><b id="fHdb">–</b><span>…in today's HDB prices</span></div>
+    <div><b id="fCash">–</b><span>Cash and CPF for price + stamp duty</span></div>
+  </div>
+</div></header>
+
+<main class="band">
+<div class="work">
+  <aside class="ctl" aria-label="Assumptions">
+    <h2>Monthly payment</h2>
+    <div class="seg" id="pay" role="group" aria-label="Monthly payment"></div>
+    <div class="row"><label for="rate">Mortgage rate <output id="rateO"></output></label><input type="range" id="rate" min="1.5" max="5" step="0.1"></div>
+    <div class="row"><label for="tenure">Loan tenure <output id="tenureO"></output></label><input type="range" id="tenure" min="15" max="35" step="1"></div>
+    <div class="row"><label for="years">Years until the move <output id="yearsO"></output></label><input type="range" id="years" min="1" max="10" step="1"></div>
+    <h2>Price growth a year</h2>
+    <div class="seg" id="scen" role="group" aria-label="Growth scenario"></div>
+    <p class="note" id="scenNote"></p>
+    <h2>Money for the move</h2>
+    <div class="row"><label for="sale">Sale of current home <output id="saleO"></output></label><input type="range" id="sale" min="400000" max="1200000" step="10000"></div>
+    <div class="row"><label for="owed">Mortgage still owed on it <output id="owedO"></output></label><input type="range" id="owed" min="0" max="500000" step="10000"></div>
+    <div class="row"><label for="savings">Savings + CPF added <output id="savingsO"></output></label><input type="range" id="savings" min="0" max="500000" step="10000"></div>
+    <h2>Which homes</h2>
+    <p class="note" style="margin:0 0 6px">Bathrooms: tap to add or remove</p>
+    <div class="seg" id="baths" role="group" aria-label="Bathrooms, pick one or more"></div>
+    <div class="row"><label for="minsq">Smallest size <output id="minsqO"></output></label><input type="range" id="minsq" min="1500" max="3000" step="50"></div>
+    <div class="checks" id="types"></div>
+    <div class="row"><label for="minLease">Lease left at the move, at least <output id="minLeaseO"></output></label><input type="range" id="minLease" min="0" max="95" step="5"></div>
+    <div class="checks"><label><input type="checkbox" id="showOdd"> <span>Show listings that need checking (<span id="oddN">0</span>)</span></label></div>
+    <details>
+      <summary>More assumptions</summary>
+      <div class="grid2">
+        <div class="row"><label for="gHDB">HDB growth %</label><input type="number" id="gHDB" step="0.1"></div>
+        <div class="row"><label for="gCondo">Condo growth %</label><input type="number" id="gCondo" step="0.1"></div>
+        <div class="row"><label for="gLanded">Landed growth %</label><input type="number" id="gLanded" step="0.1"></div>
+        <div class="row"><label for="gEC">EC growth %</label><input type="number" id="gEC" step="0.1"></div>
+        <div class="row"><label for="reserve">Kept for reno (S$)</label><input type="number" id="reserve" step="5000" min="0"></div>
+        <div class="row"><label for="disc">Off asking %</label><input type="number" id="disc" step="0.5" min="0" max="20"></div>
+        <div class="row"><label for="comm">Agent fee on sale %</label><input type="number" id="comm" step="0.25" min="0" max="5"></div>
+        <div class="row"><label for="ltv">Max loan % of price</label><input type="number" id="ltv" step="5" min="0" max="90"></div>
+      </div>
+      <p class="note">Leases with under 60 years left at the move grow 1% a year slower, 60–70 years 0.5% slower. Legal and valuation fees S$6,000 in all; GST 9% on the agent fee.</p>
+    </details>
+    <button class="plain" id="reset" type="button">Reset the assumptions</button>
+  </aside>
+
+  <section class="mapwrap" aria-label="Map of listings">
+    <div class="fig" id="fig">
+      <svg id="map" role="img" aria-label="Map of Singapore with listings"><g id="areas"></g><g id="dots"></g></svg>
+      <div class="chip" id="chip"></div>
+      <div class="zoom"><button type="button" id="zfull" aria-label="Full screen map" aria-pressed="false"><svg viewBox="0 0 24 24" id="zfullI"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Show all of Singapore">⤢</button></div>
+      <div class="card" id="card" hidden></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="note">Each dot is a listing, placed by OneMap. Drag to pan, pinch or scroll to zoom, tap a dot for details and anywhere else to close them.</p>
+  </section>
+</div>
+
+<section class="list">
+  <div class="listhead">
+    <h2 id="listTitle">Homes that fit</h2>
+    <div class="seg" id="sort" role="group" aria-label="Sort by"></div>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Home</th><th>Type</th><th class="num">Size</th><th class="num">Asking today</th><th class="num" id="thMove">At the move</th><th class="num">Per month</th><th class="num">Lease left</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button class="plain" id="more" type="button" hidden>Show 40 more</button>
+</section>
+</main>
+
+<footer class="band"><p id="src"></p>
+<p>Growth rates: base case from URA's Q3 2026 flash estimate (private prices about +3.5% over the year) and HDB's (resale prices flat to slightly down after +2.9% in 2025). Asking prices are what sellers ask, not what homes sell for. Landed homes asking under S$1.5M, or leasehold landed that do not say when the lease began, are hidden until you tick "Show listings that need checking": the lease left can't be worked out, and such prices usually mean a short lease or a share sale. Stamp duty is buyer's stamp duty only: no ABSD, assuming the current home is sold first. Bank and HDB eligibility (TDSR 55%, MSR 30% for HDB and EC) is not tested here. A planning sketch, not financial advice.</p></footer>

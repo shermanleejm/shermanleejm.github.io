@@ -1,72 +1,56 @@
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { Pages } from './components';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import {
-  Button,
-  ThemeProvider,
-  CssBaseline,
-  Grid,
-  CircularProgress,
-} from '@mui/material';
-import { createTheme, responsiveFontSizes } from '@mui/material/styles';
-import DarkModeIcon from '@mui/icons-material/DarkMode';
-import LightModeIcon from '@mui/icons-material/LightMode';
-import React from 'react';
-import { atomWithStorage } from 'jotai/utils';
-import { useAtom } from 'jotai';
+import { useEffect, useState } from 'react';
+import { EMAIL, GITHUB, LINKEDIN, asset } from './lib';
+import Home from './pages/Home';
+import CardComps from './pages/CardComps';
+import Trading from './pages/Trading';
+import Homes from './pages/Homes';
 
-export const darkModeAtom = atomWithStorage('dark-mode', true);
+const PAGES = [
+  { path: 'cards', label: 'Card comps', title: 'Card Comps', page: CardComps },
+  { path: 'trading', label: 'Trading', title: 'Trading Research', page: Trading },
+  { path: 'homes', label: 'Homes', title: 'Homes Map', page: Homes },
+];
+
+/** The route is the URL hash ("#/trading"), so GitHub Pages needs no rewrite rules. */
+function useRoute() {
+  const read = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  const [route, set] = useState(read);
+  useEffect(() => {
+    const on = () => { set(read()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}
 
 export default function App() {
-  const [darkMode, toggleDarkMode] = useAtom(darkModeAtom);
-  const currentLocation = useLocation();
-
+  const route = useRoute();
+  const current = PAGES.find(p => p.path === route);
+  const Page = current ? current.page : Home;
+  useEffect(() => {
+    document.title = current ? `${current.title} · Sherman Lee` : 'Sherman Lee';
+  }, [current]);
   return (
-    <div>
-      <ThemeProvider
-        theme={responsiveFontSizes(
-          createTheme({
-            palette: {
-              mode: darkMode ? 'dark' : 'light',
-            },
-          })
-        )}
-      >
-        <CssBaseline />
-        {!currentLocation.pathname.includes('tracetogether') && (
-          <Grid container direction="row" justifyContent="space-between">
-            <Grid item>
-              {currentLocation.pathname !== '/' ? (
-                <Button component={Link} to="/">
-                  <ArrowBackIcon /> Home
-                </Button>
-              ) : (
-                <div></div>
-              )}
-            </Grid>
-            <Grid item>
-              <Button onClick={() => toggleDarkMode(!darkMode)}>
-                {darkMode ? <LightModeIcon /> : <DarkModeIcon />}
-              </Button>
-            </Grid>
-          </Grid>
-        )}
-        <Routes>
-          {Pages.map((page, index) => {
-            return (
-              <Route
-                key={index}
-                path={page.link}
-                element={
-                  <React.Suspense fallback={<CircularProgress />}>
-                    <page.component />
-                  </React.Suspense>
-                }
-              />
-            );
-          })}
-        </Routes>
-      </ThemeProvider>
-    </div>
+    <>
+      <header className="nav band">
+        <a className="me" href="#/"><img src={asset('logo192.png')} alt="" /><span>Sherman Lee</span></a>
+        <nav aria-label="Projects">
+          {PAGES.map(p => (
+            <a key={p.path} href={`#/${p.path}`} aria-current={p.path === route ? 'page' : undefined}>{p.label}</a>
+          ))}
+          <a href={`mailto:${EMAIL}`}>Contact</a>
+        </nav>
+      </header>
+      <Page />
+      <footer className="foot band">
+        <div className="in">
+          <span>Sherman Lee · Singapore</span>
+          <span>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a> ·{' '}
+            <a href={GITHUB} target="_blank" rel="noopener">GitHub</a> · <a href={asset('Resume.pdf')} target="_blank" rel="noopener">Résumé</a>
+          </span>
+        </div>
+      </footer>
+    </>
   );
 }
