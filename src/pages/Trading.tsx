@@ -157,53 +157,6 @@ export default function Trading() {
         </div>
       </section>
 
-      <section className="band tint">
-        <div className="in sect">
-          <h2>Macro rotation: it beats cash, and I can say exactly why</h2>
-          <p className="sub">Country and sector ETFs steered by the business cycle. The rule was written down before any result was computed, then tested against a twin that holds the same funds with no signal at all.</p>
-          <div className="cols2">
-            <div>
-              <h3>The rule</h3>
-              <ul className="tight" style={{ fontSize: 16 }}>
-                <li><b style={{ color: 'var(--ink)' }}>Risk switch.</b> Count three published alarms: the Sahm rule, the Chicago Fed's financial conditions index and the OFR stress index. None on: fully invested. One: half. Two or more: cash.</li>
-                <li><b style={{ color: 'var(--ink)' }}>Countries.</b> Eight economies, equal weight in those whose OECD leading indicator is rising.</li>
-                <li><b style={{ color: 'var(--ink)' }}>Sectors.</b> The US cycle phase picks the sectors, by the textbook map: recovery, expansion, slowdown, contraction.</li>
-                <li><b style={{ color: 'var(--ink)' }}>No hindsight.</b> Each month uses the indicator vintage that was public that month, which is why the test starts in 2001 and not earlier.</li>
-                <li><b style={{ color: 'var(--ink)' }}>Costs.</b> 10 bp per traded dollar, monthly, next-day close.</li>
-              </ul>
-            </div>
-            <div>
-              <h3>The result, 2001 – 2026</h3>
-              <div className="scroll">
-                <table style={{ marginTop: 8 }}>
-                  <thead><tr><th>Book</th><th className="r">A year</th><th className="r">Vol</th><th className="r">Sharpe</th><th className="r">Worst fall</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>Macro rotation</b></td><td className="r">6.2%</td><td className="r">12.4%</td><td className="r">0.39</td><td className="r">−39%</td></tr>
-                    <tr><td>Twin: same funds, always in</td><td className="r">7.6%</td><td className="r">18.9%</td><td className="r">0.38</td><td className="r">−58%</td></tr>
-                    <tr><td>Cash</td><td className="r">1.9%</td><td className="r"></td><td className="r"></td><td className="r"></td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="scroll">
-                <table style={{ marginTop: 14 }}>
-                  <thead><tr><th>Pass rule, set in advance</th><th>Result</th><th className="r">Verdict</th></tr></thead>
-                  <tbody>
-                    <tr><td>Beats cash</td><td>+4.2% a year, p 0.008</td><td className="r"><b className="good">Pass</b></td></tr>
-                    <tr><td>Signals beat the twin</td><td>Sharpe +0.007, p 0.48</td><td className="r"><b className="bad">Fail</b></td></tr>
-                    <tr><td>Holds in both halves</td><td>Train +0.39, Test −0.30</td><td className="r"><b className="bad">Fail</b></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-          <p style={{ marginTop: 20, maxWidth: '90ch' }}>
-            <b>What it means.</b> The switch kept the book in cash through 2008 and a third less volatile throughout, but it also missed 2009 and fired late in 2020.
-            Choosing countries and sectors added nothing: a long-short book of favoured against unfavoured funds earned 1.2% a year, less than T-bills.
-            I then ran 20 pre-registered weighting and cash settings and two rounds with inverse ETFs in place of cash. None passed, so the first rule stands unchanged, labelled with its verdict.
-          </p>
-        </div>
-      </section>
-
     </main>
   );
 }
