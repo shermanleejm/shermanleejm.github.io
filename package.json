@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "tesseract": "node scripts/copy-tesseract.mjs",
-    "dev": "npm run tesseract && vite",
-    "build": "npm run tesseract && tsc --noEmit && vite build",
+    "dev": "node scripts/copy-tesseract.mjs && vite",
+    "build": "node scripts/copy-tesseract.mjs && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
