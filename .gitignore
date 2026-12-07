@@ -27,3 +27,8 @@ yarn-error.log*
 .vscode/
 .venv
 api/
+
+# generated: Helper's weekly export (scripts/portfolio_site.py in helper) and the Tesseract files copied at build
+/public/data/catalogue/
+/public/data/strategies.json
+/public/tesseract/

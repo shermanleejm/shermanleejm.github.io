@@ -1,21 +1,21 @@
 import LineChart from '../components/LineChart';
-import { Card, Cards, EMAIL, GITHUB, LINKEDIN, Strategies, asset, realOffers, sgd, useData } from '../lib';
+import { CardDetail, CardRow, Catalogue, EMAIL, LINKEDIN, SetFile, Strategies, asset, picture, realShops, sgd, useData } from '../lib';
 
 type Listings = { listings: { x: number | null; y: number | null; s: string }[] };
 type SgMap = { w: number; h: number; areas: { d: string; n: string }[] };
 
-function CardPic({ card }: { card: Card }) {
-  const offers = realOffers(card).slice(0, 4);
-  const top = Math.max(card.avg, ...offers.map(o => o.p));
+function CardPic({ row, card }: { row: CardRow; card: CardDetail }) {
+  const shops = realShops(card, row[4]).slice(0, 4);
+  const top = Math.max(row[4], ...shops.map(o => o[1]));
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '104px minmax(0,1fr)', gap: 14, padding: 14, height: '100%', alignItems: 'center' }}>
-      <img src={asset(`img/cards/${card.img}`)} alt={card.n} style={{ borderRadius: 6, width: 104 }} />
+      <img src={picture(card.img)} alt={row[1]} style={{ borderRadius: 6, width: 104 }} onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
       <div className="rows minirows">
-        <div className="small"><b>{card.n}</b> <span className="mute">{card.code}</span></div>
-        <div className="barrow"><span>Last 5 sold</span><div className="bar" style={{ width: `${(card.avg / top) * 100}%`, background: 'var(--s1)' }} /><span className="v">{sgd(card.avg, false)}</span></div>
-        {offers.map((o, i) => (
-          <div key={o.s} className={`barrow${i === 0 ? ' best' : ''}`}>
-            <span>{o.s}</span><div className="bar" style={{ width: `${(o.p / top) * 100}%` }} /><span className="v">{sgd(o.p, false)}</span>
+        <div className="small"><b>{row[1]}</b> <span className="mute">#{row[3]}</span></div>
+        <div className="barrow"><span>Last 5 sold</span><div className="bar" style={{ width: `${(row[4] / top) * 100}%`, background: 'var(--s1)' }} /><span className="v">{sgd(row[4], false)}</span></div>
+        {shops.map((o, i) => (
+          <div key={o[0]} className={`barrow${i === 0 ? ' best' : ''}`}>
+            <span>{o[0]}</span><div className="bar" style={{ width: `${(o[1] / top) * 100}%` }} /><span className="v">{sgd(o[1], false)}</span>
           </div>
         ))}
       </div>
@@ -34,44 +34,47 @@ function MapPic({ map, homes }: { map: SgMap; homes: Listings }) {
   );
 }
 
-const ROLES = [
-  ['GIC', 'Analyst, GIC Professionals Programme', 'From Aug 2022', ''],
-  ['Accredify', 'Software Engineer', 'Sep 2021 – Jul 2022', 'Full-stack on Accredify Passport in Vue, TypeScript and Laravel; machine learning on transcripts in Python; AWS ECS and S3 with GitHub Actions.'],
-  ['Bank of America', 'Summer Analyst, Equities Technology', 'Jun – Aug 2021', 'Order-workflow fixes and features in C#, with Jenkins, SpecFlow and Ansible Tower.'],
-  ['Bambu', 'Front-end Web Developer', 'Feb – May 2021', 'Robo-advisor interface in React and TypeScript; automated tests with Selenium and React Testing Library.'],
+const GIC = [
+  'Quantitative trading infrastructure for portfolio allocation: Black-Litterman and GARCH models, with Cython and NLopt for fast approximations of MSCI Barra risk metrics.',
+  'A production risk and liquidity platform that tracks projected commitments and net deployment.',
+  'Full stack: React and TypeScript, Python, PostgreSQL, SQL Server and Oracle, Airflow pipelines, with Jenkins, Terraform and Datadog.',
+  'With quant researchers and portfolio managers, an AI tool that generates dashboards (ChatGPT and Tesseract OCR).',
 ];
 
+const count = (n: number | undefined) => (n == null ? '–' : n.toLocaleString('en-SG'));
+
 export default function Home() {
-  const cards = useData<Cards>('cards.json').data;
+  const catalogue = useData<Catalogue>('catalogue/index.json').data;
   const strategies = useData<Strategies>('strategies.json').data;
   const map = useData<SgMap>('map.json').data;
   const homes = useData<Listings>('listings.json').data;
-  const card = cards?.cards.find(c => c.code === 'SV2A 200') ?? cards?.cards.find(c => c.offers.length >= 5);
+  const featured = catalogue?.cards.find(c => c[0] === catalogue.featured);
+  const set = useData<SetFile>(featured && catalogue ? `catalogue/sets/${catalogue.sets[featured[2]][3]}.json` : null).data;
   const main = strategies?.strategies.find(s => s.key === 'mix_inverse_vol');
+  const helper = strategies?.helper;
 
   return (
     <main>
       <section className="band sky">
         <div className="in hero">
           <div>
-          <h1>Software engineer in Singapore. I build pricing and research tools, then run them every day.</h1>
-          <p className="lede">
-            Three of them are below, working, on real data. Each began as my own problem: what a card is really worth at a show,
-            whether a trading idea survives an honest test, and which homes a monthly budget can buy.
-          </p>
-          <div className="btns" style={{ marginTop: 20 }}>
-            <a className="btn go" href={`mailto:${EMAIL}`}>Email me</a>
-            <a className="btn" href={asset('Resume.pdf')} target="_blank" rel="noopener">Résumé</a>
-            <a className="btn" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
-            <a className="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
-          </div>
+            <h1>Software engineer in Singapore. I build pricing and research tools, then run them every day.</h1>
+            <p className="lede">
+              Three of them are below, working, on real data. Each began as my own problem: what a card is really worth at a show,
+              whether a trading idea survives an honest test, and which homes a monthly budget can buy.
+            </p>
+            <div className="btns" style={{ marginTop: 20 }}>
+              <a className="btn go" href={`mailto:${EMAIL}`}>Email me</a>
+              <a className="btn" href={asset('Resume.pdf')} target="_blank" rel="noopener">Résumé</a>
+              <a className="btn" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+            </div>
           </div>
           <div className="figs">
-            <div><b>153k</b><span>lines of Python in Helper, the platform behind all three</span></div>
-            <div><b>1,704</b><span>automated tests</span></div>
-            <div><b>47</b><span>jobs on a schedule: scans, ledgers, alerts</span></div>
-            <div><b>31</b><span>trading ideas tested to a written verdict</span></div>
-            <div><b>949</b><span>commits since June 2026</span></div>
+            <div><b>{helper ? `${Math.round(helper.lines / 1000)}k` : '–'}</b><span>lines of Python in Helper, the platform behind all three</span></div>
+            <div><b>{count(helper?.tests)}</b><span>automated tests</span></div>
+            <div><b>{count(helper?.jobs)}</b><span>jobs on a schedule: scans, ledgers, alerts</span></div>
+            <div><b>{count(helper?.writeups)}</b><span>trading ideas tested to a written verdict</span></div>
+            <div><b>{count(catalogue?.counts.cards)}</b><span>cards priced, refreshed every week</span></div>
           </div>
         </div>
       </section>
@@ -79,9 +82,9 @@ export default function Home() {
       <section className="band">
         <div className="in cols3">
           <a className="panel proj" href="#/cards">
-            <div className="pic">{card && <CardPic card={card} />}</div>
+            <div className="pic">{featured && set?.[featured[0]] && <CardPic row={featured} card={set[featured[0]]} />}</div>
             <h3>Card comps for the show floor</h3>
-            <p>Scan or type a Pokémon card and see what it last sold for and what every shop asks, landed in Singapore. A dealer's quote gets a verdict in a second.</p>
+            <p>Scan or type a Pokémon card and see what it last sold for and what the shops ask, landed in Singapore. A dealer's quote gets a verdict in a second.</p>
             <span className="open">Try the app</span>
           </a>
           <a className="panel proj" href="#/trading">
@@ -94,7 +97,7 @@ export default function Home() {
                 Main portfolio {main.pts[main.pts.length - 1][1].toFixed(1)}× <span className="mute">· world shares {main.pts[main.pts.length - 1][2].toFixed(1)}×</span>
               </div>}
             </div>
-            <h3>Trading research and bot</h3>
+            <h3>Trading research</h3>
             <p>Macro rotation, ETF, CME futures and crypto perp strategies on one test harness, each with its rules written before the result, and the fails published.</p>
             <span className="open">See the strategies</span>
           </a>
@@ -118,7 +121,7 @@ export default function Home() {
             </div>
             <div className="panel">
               <h3>Built to run unattended</h3>
-              <p>Helper is one FastAPI and PostgreSQL service with 47 scheduled jobs: price scans, paper-trading ledgers and Telegram alerts. When something breaks, a bot holds its orders and retries; it never guesses.</p>
+              <p>Helper is one FastAPI and PostgreSQL service with {count(helper?.jobs)} scheduled jobs: price scans, paper-trading ledgers and Telegram alerts. One of them rebuilds this site's data every week.</p>
             </div>
             <div className="panel">
               <h3>Data from places without an API</h3>
@@ -135,12 +138,16 @@ export default function Home() {
             <div className="scroll" style={{ marginTop: 14 }}>
               <table>
                 <tbody>
-                  {ROLES.map(([firm, role, when, what]) => (
-                    <tr key={firm}>
-                      <td style={{ width: '38%' }}><b>{firm}</b><div className="mute small">{when}</div></td>
-                      <td>{role}{what && <div className="mute small">{what}</div>}</td>
-                    </tr>
-                  ))}
+                  <tr>
+                    <td style={{ width: '30%' }}><b>GIC</b><div className="mute small">2022 – present</div></td>
+                    <td>Software Engineer
+                      <ul className="tight">{GIC.map(line => <li key={line}>{line}</li>)}</ul>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>Earlier</b><div className="mute small">2021 – 2022</div></td>
+                    <td>Software engineer at Accredify; internships in equities technology at Bank of America and front-end at Bambu.</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -150,11 +157,13 @@ export default function Home() {
             <div className="scroll" style={{ marginTop: 14 }}>
               <table>
                 <tbody>
-                  <tr><td style={{ width: '38%' }}><b>Singapore Management University</b><div className="mute small">2018 – 2022</div></td>
-                    <td>BSc Information Systems<div className="mute small">Double major in Software Development and Business Analytics</div></td></tr>
-                  <tr><td><b>AWS</b><div className="mute small">Nov 2020</div></td><td>Certified Solutions Architect, Associate</td></tr>
-                  <tr><td><b>Daily</b></td><td>Python, FastAPI, PostgreSQL, TypeScript, React, htmx, browser automation, pandas</td></tr>
-                  <tr><td><b>Also shipped in</b></td><td>Vue, Laravel, C#, Go, Java, AWS, Docker, Terraform</td></tr>
+                  <tr><td style={{ width: '30%' }}><b>Singapore Management University</b><div className="mute small">2018 – 2022</div></td>
+                    <td>BSc Information Systems<div className="mute small">Majors in Software Development and Business Analytics</div></td></tr>
+                  <tr><td><b>Python</b></td><td>pandas, NumPy, FastAPI, LangChain</td></tr>
+                  <tr><td><b>Front end</b></td><td>React and TypeScript: Ant Design, Highcharts, Handsontable, TanStack Query, Jotai, Redux</td></tr>
+                  <tr><td><b>Data</b></td><td>PostgreSQL, SQL Server, Oracle; Airflow pipelines; AWS S3, EKS, Fargate, Iceberg</td></tr>
+                  <tr><td><b>Operations</b></td><td>Jenkins CI/CD, Terraform, Linux, Datadog</td></tr>
+                  <tr><td><b>Quant</b></td><td>GARCH, Black-Litterman, Cython, NLopt</td></tr>
                 </tbody>
               </table>
             </div>

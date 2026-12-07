@@ -1,32 +1,39 @@
 import { useEffect, useState } from 'react';
 
-export const EMAIL = 'leesherman@live.com.sg';
+export const EMAIL = 'leesherman@outlook.sg';
 export const LINKEDIN = 'https://www.linkedin.com/in/shrmnl/';
-export const GITHUB = 'https://github.com/shermanleejm';
 
 /** Files in /public, addressed so they load from any hash route. */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 
 const cache = new Map<string, Promise<unknown>>();
 
-/** A JSON file from /public/data, fetched once per visit. */
-export function useData<T>(name: string): { data: T | null; error: string } {
-  const [state, set] = useState<{ data: T | null; error: string }>({ data: null, error: '' });
+/** A JSON file under /public/data, fetched once per visit. */
+export function load<T>(name: string): Promise<T> {
+  if (!cache.has(name)) {
+    const request = fetch(asset(`data/${name}`)).then(r => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      return r.json();
+    });
+    request.catch(() => cache.delete(name));
+    cache.set(name, request);
+  }
+  return cache.get(name) as Promise<T>;
+}
+
+export function useData<T>(name: string | null): { data: T | null; error: string } {
+  const [state, set] = useState<{ name: string | null; data: T | null; error: string }>({ name: null, data: null, error: '' });
   useEffect(() => {
+    if (!name) return;
     let live = true;
-    if (!cache.has(name)) {
-      cache.set(name, fetch(asset(`data/${name}`)).then(r => {
-        if (!r.ok) throw new Error(`${r.status}`);
-        return r.json();
-      }));
-    }
-    cache.get(name)!.then(
-      d => live && set({ data: d as T, error: '' }),
-      () => { cache.delete(name); if (live) set({ data: null, error: 'This data could not be loaded. Reload to try again.' }); },
+    load<T>(name).then(
+      data => live && set({ name, data, error: '' }),
+      () => live && set({ name, data: null, error: 'This data could not be loaded. Reload to try again.' }),
     );
     return () => { live = false; };
   }, [name]);
-  return state;
+  // A file asked for a moment ago must not show under the next one's name.
+  return state.name === name ? { data: state.data, error: state.error } : { data: null, error: '' };
 }
 
 export const sgd = (v: number, cents = true) =>
@@ -41,13 +48,33 @@ export function day(iso: string, year = true) {
   return `${d} ${MONTHS[m - 1]}${year ? ' ' + y : ''}`;
 }
 
-export type Offer = { s: string; p: number; l: boolean; c: string };
-export type Sale = { d: string; p: number; post: number; t: string; a: boolean };
-export type Card = {
-  n: string; code: string; set: string; lang: string; img: string; mkt: number | null;
-  src: string; read: string; avg: number; sales: Sale[]; offers: Offer[];
+// --- the card catalogue (public/data/catalogue, written weekly by Helper) ---
+
+/** [id, name, set (position in `sets`), number, what it sells for in S$ (0 if unknown), shops that stock it] */
+export type CardRow = [number, string, number, string, number, number];
+/** [name, language, the code printed on its cards ("SV2A") or "", file name] */
+export type SetRow = [string, string, string, string];
+export type Catalogue = {
+  generated: string; usd_to_sgd: number; grades: string[]; featured: number;
+  counts: { cards: number; with_sales: number; with_shops: number; shop_prices: number; slabs: number };
+  sets: SetRow[]; cards: CardRow[];
 };
-export type Cards = { snapshot: string; cards: Card[] };
+/** One card in its set's file. */
+export type CardDetail = {
+  img: string;
+  p: (number | null)[];                         // S$ per grade, in the catalogue's `grades` order
+  s: [string, number, string, string][];        // last raw sales: date, S$, title, "e" eBay or "t" TCGplayer
+  o: [string, number, number, string][];        // shops: name, S$ landed, 1 if in Singapore, note
+  g: [string, string, number][];                // slabs on sale: shop, grade, S$ landed
+};
+export type SetFile = Record<string, CardDetail>;
+
+/** An ask this far under what the card sells for is a placeholder price or another card, not a deal. */
+export const TOO_CHEAP = 0.4;
+export const realShops = (d: CardDetail, sells: number) => d.o.filter(o => !sells || o[1] >= TOO_CHEAP * sells);
+
+/** A catalogue picture at a width that suits a card on screen; the stored address is the full-size one. */
+export const picture = (url: string, width: 240 | 1600 = 240) => url.replace(/\/1600\.jpg$/, `/${width}.jpg`);
 
 export type Strategy = {
   key: string; group: string; name: string; from: string; to: string; years: number;
@@ -56,8 +83,8 @@ export type Strategy = {
   alpha_t: number | null; p_cash: number | null; costs: string; notes: string[];
   pts: [string, number, number][];
 };
-export type Strategies = { generated: string; strategies: Strategy[] };
-
-/** An ask this far under the sold average is a placeholder price or a mislisting, not a deal. */
-export const TOO_CHEAP = 0.4;
-export const realOffers = (c: Card) => c.offers.filter(o => o.p >= TOO_CHEAP * c.avg);
+export type Strategies = {
+  generated: string; total: number;
+  helper: { lines: number; tests: number; jobs: number; writeups: number; commits: number };
+  strategies: Strategy[];
+};

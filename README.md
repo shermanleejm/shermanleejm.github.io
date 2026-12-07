@@ -4,18 +4,21 @@ My portfolio: a client-side React app (Vite + TypeScript), no server.
 
 - `dev` holds the source. `master` holds the built site that GitHub Pages serves.
 - Routes are URL hashes (`#/cards`, `#/trading`, `#/homes`), so Pages needs no rewrite rules.
-- `public/data/*.json` and `public/img/cards/` are snapshots exported from Helper, my private platform:
-  card comps, strategy return curves and the homes listings. The pages read them with `fetch`.
+- The card scan runs Tesseract (WebAssembly) in the visitor's browser. `npm run build` copies its worker, cores and
+  English data from `node_modules` into `public/tesseract`, so nothing is loaded from a CDN.
 
 ```
 npm install
-npm run dev        # local
+npm run dev        # local; needs the data below
 npm run build      # type-check and build into dist/
 ```
 
-To deploy, copy `dist/` over the `master` branch and push.
+## Data
 
-## Refreshing the data
+The pages read static JSON under `public/data` with `fetch`.
 
-`tools/export_comps.py` then `tools/build_data.py`, both run with Helper's Python, rebuild the card and
-strategy snapshots. The homes files are copies of Helper's `data/property/site/listings.json` and `map.json`.
+- `catalogue/` (every card: `index.json` for search, one file per set for details) and `strategies.json` are
+  generated and not kept in this branch. Helper, my private platform, writes them, builds the site and pushes the
+  build to `master` once a week (`scripts/portfolio_site.py` there, cron job `portfolio-site`).
+  To write them into a checkout by hand: `python -m scripts.portfolio_site --export <this folder>` in Helper.
+- `listings.json` and `map.json` (the homes map) are a fixed snapshot.

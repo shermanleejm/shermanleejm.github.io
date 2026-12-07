@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EMAIL, GITHUB, LINKEDIN, asset } from './lib';
+import { EMAIL, LINKEDIN, asset } from './lib';
 import Home from './pages/Home';
 import CardComps from './pages/CardComps';
 import Trading from './pages/Trading';
@@ -46,8 +46,7 @@ export default function App() {
         <div className="in">
           <span>Sherman Lee · Singapore</span>
           <span>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a> ·{' '}
-            <a href={GITHUB} target="_blank" rel="noopener">GitHub</a> · <a href={asset('Resume.pdf')} target="_blank" rel="noopener">Résumé</a>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a> · <a href={asset('Resume.pdf')} target="_blank" rel="noopener">Résumé</a>
           </span>
         </div>
       </footer>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import LineChart from '../components/LineChart';
-import { Strategies, Strategy, day, pct, useData } from '../lib';
+import { Strategies, Strategy, asset, day, pct, useData } from '../lib';
 
 const GROUPS = [
   { key: 'macro', label: 'Macro rotation' },
@@ -30,12 +30,11 @@ const ABOUT: Record<string, [string, string]> = {
   paper_index_carry: ['The same carry rule on newly listed S&P 500, Nasdaq and silver perpetuals against their ETFs.', 'Paper; far too short to judge'],
 };
 
-const DETECTORS = [
-  ['Gatekeepers', 'Auditor changes, non-reliance on past statements, delisting notices and late filings, from EDGAR full-text search', '3,342'],
-  ['Enforcement', 'DOJ press releases, SEC litigation releases and export-control notices, matched to listed companies by name', '692'],
-  ['Forensics', 'Accruals and receivables outrunning revenue, from XBRL data across every filer', '120'],
-  ['Short sellers', "Short sellers' own published reports, also the labels for testing the rest", '23'],
-  ['Borrow', 'Jumps in stock borrow fees; context only, never a trigger alone', '852'],
+const FIELDS = [
+  { file: 'russia_0.jpg', when: '30 Apr 2026', stage: 'Spring regrowth', ndvi: '0.71' },
+  { file: 'russia_1.jpg', when: '10 May 2026', stage: 'Peak green', ndvi: '0.68' },
+  { file: 'russia_2.jpg', when: '2 Jul 2026', stage: 'Ripening', ndvi: '0.30' },
+  { file: 'russia_3.jpg', when: '8 Aug 2026', stage: 'Harvested', ndvi: '0.24' },
 ];
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -96,29 +95,55 @@ function Explorer({ all }: { all: Strategy[] }) {
           </ul>
         </div>
       </div>
+      {group === 'futures' && (
+        <div className="fields">
+          <h3>What the wheat signal looks at</h3>
+          <p className="mute" style={{ maxWidth: '90ch', margin: '6px 0 14px' }}>
+            One 6 km square of winter wheat in southern Russia through the 2026 season, seen by Sentinel-2 at 10 m a pixel.
+            The Russian wheat strategy averages greenness like this over every cropland cell in the gold area, compares it with the last five seasons,
+            and holds Kansas City wheat futures, long or short, from one USDA crop report to the next.
+          </p>
+          <div className="frames">
+            {FIELDS.map(f => (
+              <figure key={f.file}>
+                <img src={asset(`img/fields/${f.file}`)} alt={`Wheat fields from orbit, ${f.when}`} loading="lazy" />
+                <figcaption><b>{f.stage}</b><span className="mute small">{f.when} · greenness {f.ndvi}</span></figcaption>
+              </figure>
+            ))}
+            <figure>
+              <img src={asset('img/fields/russia_map.jpg')} alt="Map of southern Russia's cropland cells" loading="lazy" />
+              <figcaption><b>Where it looks</b><span className="mute small">Gold: the cropland cells averaged. Ring: the square shown</span></figcaption>
+            </figure>
+          </div>
+          <p className="mute small" style={{ marginTop: 8 }}>Greenness is NDVI, from 0 (bare soil) to 1 (dense crop). Contains modified Copernicus Sentinel data, 2026.</p>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Trading() {
   const { data, error } = useData<Strategies>('strategies.json');
+  const pick = (key: string) => data?.strategies.find(s => s.key === key);
+  const main = pick('mix_inverse_vol'), flows = pick('paper_flows'), macro = pick('macro_rotation');
+  const span = (s: Strategy) => `${s.from.slice(0, 4)}–${s.to.slice(2, 4)}`;
   return (
     <main>
       <section className="band sky">
         <div className="in">
           <a className="back" href="#/">← All projects</a>
           <div className="split">
-            <h1>Trading research and bot</h1>
+            <h1>Trading research</h1>
             <p className="lede" style={{ margin: 0 }}>
               One harness runs every strategy with the same costs and the same tests. An idea's rule and pass marks are committed before its backtest runs, and the result is published whichever way it falls.
             </p>
           </div>
           <div className="figs">
-            <Stat value="14.9%" label="a year, main portfolio, 2009–26" sub="world shares 10.9%" />
-            <Stat value="0.95" label="Sharpe, rebalancing flows on CME futures, 2010–26" />
-            <Stat value="−39%" label="macro rotation's worst fall" sub="same funds held: −58%" />
-            <Stat value="30" label="strategies in the catalogue, one harness" />
-            <Stat value="31" label="written tests, most of them fails" />
+            <Stat value={main ? pct(main.cagr) : '–'} label={`a year, main portfolio, ${main ? span(main) : ''}`} sub={main?.bench_cagr != null ? `world shares ${pct(main.bench_cagr)}` : undefined} />
+            <Stat value={flows ? flows.sharpe.toFixed(2) : '–'} label={`Sharpe, rebalancing flows on CME futures, ${flows ? span(flows) : ''}`} />
+            <Stat value={macro ? pct(macro.max_dd, 0).replace('-', '−') : '–'} label="macro rotation's worst fall" sub="same funds held: −58%" />
+            <Stat value={data ? String(data.total) : '–'} label="strategies in the catalogue, one harness" />
+            <Stat value={data ? String(data.helper.writeups) : '–'} label="written tests, most of them fails" />
           </div>
         </div>
       </section>
@@ -179,35 +204,6 @@ export default function Trading() {
         </div>
       </section>
 
-      <section className="band">
-        <div className="in cols2 sect">
-          <div>
-            <h2>The bot</h2>
-            <p className="sub" style={{ marginBottom: 10 }}>New rules run on paper before they run with money. The engineering goal is that nothing surprising happens while I'm asleep.</p>
-            <ul className="tight" style={{ fontSize: 16, display: 'grid', gap: 8 }}>
-              <li><b style={{ color: 'var(--ink)' }}>Spot and perpetuals.</b> BTC and ETH momentum on Coinbase spot; carry and listing trades on its derivatives venue, where funding is part of the return.</li>
-              <li><b style={{ color: 'var(--ink)' }}>Paper first, with a decision date.</b> Each new rule gets a paper ledger, a first read and a keep-or-drop date registered before day one. A changed rule restarts the clock.</li>
-              <li><b style={{ color: 'var(--ink)' }}>Errors hold, never guess.</b> A failed call holds orders and retries. Only my Stop turns a bot off, and switching one back on never trades by itself.</li>
-              <li><b style={{ color: 'var(--ink)' }}>Honest costs.</b> Backtests charge 30 bp a trade against about 11 bp measured, and futures pay fee plus a tick on every change and roll.</li>
-              <li><b style={{ color: 'var(--ink)' }}>Never to delivery.</b> Futures roll on fixed deadlines, in micro contracts.</li>
-            </ul>
-          </div>
-          <div>
-            <h2>Short Kings</h2>
-            <p className="sub" style={{ marginBottom: 10 }}>An early-warning screen for listed companies whose public record starts to disagree with their story. Research only; it places no trades.</p>
-            <div className="scroll">
-              <table>
-                <thead><tr><th>Detector</th><th>What it reads</th><th className="r">Flags</th></tr></thead>
-                <tbody>{DETECTORS.map(d => <tr key={d[0]}><td><b>{d[0]}</b></td><td className="small">{d[1]}</td><td className="r">{d[2]}</td></tr>)}</tbody>
-              </table>
-            </div>
-            <p className="mute small" style={{ marginTop: 10 }}>
-              10,368 listed companies and about 20,000 enforcement documents are matched daily. A company's score is its flags' severities with a 90-day half-life,
-              doubled when two independent detector families fire within 180 days. A trade-data detector also watches controlled goods moving through transshipment hubs.
-            </p>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
