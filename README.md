@@ -6,6 +6,8 @@ My portfolio: a client-side React app (Vite + TypeScript), no server.
 - Routes are URL hashes (`#/cards`, `#/trading`, `#/homes`), so Pages needs no rewrite rules.
 - The card scan runs Tesseract (WebAssembly) in the visitor's browser. `npm run build` copies its worker, cores and
   English data from `node_modules` into `public/tesseract`, so nothing is loaded from a CDN.
+- A PSA slab is read off its label (`label` in `src/scan.ts`): year line, `#` number, name and grade. The card is
+  then priced at that grade, from the per-grade prices in the catalogue.
 
 ```
 npm install
