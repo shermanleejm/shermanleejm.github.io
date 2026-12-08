@@ -264,7 +264,7 @@ export default function CardComps() {
                    placeholder="Name, or set code and number: Umbreon · SV2A 200" aria-label="Search cards" />
             <label className="btn go" style={{ cursor: data ? 'pointer' : 'wait' }}>
               Scan
-              <input ref={camera} id="card-photo" type="file" accept="image/*" capture="environment" hidden disabled={!data || scan.state === 'reading'}
+              <input ref={camera} id="card-photo" type="file" accept="image/*" hidden disabled={!data || scan.state === 'reading'}
                      onChange={e => onPhoto(e.target.files?.[0])} />
             </label>
             <div className="seg" role="group" aria-label="I am">
