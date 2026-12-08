@@ -263,7 +263,7 @@ export default function CardComps() {
                    onChange={e => { setQ(e.target.value); setPicked(null); setScan({ state: 'idle' }); }}
                    placeholder="Name, or set code and number: Umbreon · SV2A 200" aria-label="Search cards" />
             <label className="btn go" style={{ cursor: data ? 'pointer' : 'wait' }}>
-              Scan a card or slab
+              Scan
               <input ref={camera} id="card-photo" type="file" accept="image/*" capture="environment" hidden disabled={!data || scan.state === 'reading'}
                      onChange={e => onPhoto(e.target.files?.[0])} />
             </label>
