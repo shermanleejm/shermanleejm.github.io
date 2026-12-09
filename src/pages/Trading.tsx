@@ -61,8 +61,13 @@ function Explorer({ all }: { all: Strategy[] }) {
       const g = groupFromHash();
       if (!g || !top.current) return;
       setGroup(g);
-      const header = document.querySelector('.nav')?.getBoundingClientRect().height ?? 0;
-      window.scrollTo({ top: top.current.getBoundingClientRect().top + window.scrollY - header - 12 });
+      const scroll = () => {
+        if (!top.current) return;
+        const header = document.querySelector('.nav')?.getBoundingClientRect().height ?? 0;
+        window.scrollTo({ top: top.current.getBoundingClientRect().top + window.scrollY - header - 12 });
+      };
+      scroll();
+      document.fonts?.ready.then(scroll);   // on a first visit the web fonts land after this and push the tabs down
     };
     go();
     window.addEventListener('hashchange', go);
