@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LineChart from '../components/LineChart';
 import { Strategies, Strategy, asset, day, pct, useData } from '../lib';
 
+// Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
 const GROUPS = [
-  { key: 'macro', label: 'Macro rotation' },
-  { key: 'etf', label: 'ETF strategies' },
-  { key: 'futures', label: 'CME futures' },
-  { key: 'crypto', label: 'Crypto and perps' },
+  { key: 'macro', label: 'Macro rotation', hash: 'macro' },
+  { key: 'etf', label: 'ETF strategies', hash: 'etf' },
+  { key: 'futures', label: 'CME futures', hash: 'wheat' },
+  { key: 'crypto', label: 'Crypto and perps', hash: 'crypto' },
 ];
+/** Hashes that belong to this page, for the router: each group's link and its key. */
+export const TRADING_HASHES = GROUPS.flatMap(g => [g.hash, g.key]);
+
+/** The group named in the URL, if any. */
+function groupFromHash() {
+  const [first, second] = window.location.hash.replace(/^#\/?/, '').split(/[/?]/);
+  const h = first === 'trading' ? second : first;
+  return GROUPS.find(g => g.hash === h || g.key === h)?.key;
+}
 
 /** What each strategy does and where it stands: [rule in a sentence, status]. */
 const ABOUT: Record<string, [string, string]> = {
@@ -42,8 +52,22 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 function Explorer({ all }: { all: Strategy[] }) {
-  const [group, setGroup] = useState('etf');
+  const [group, setGroup] = useState(() => groupFromHash() ?? 'etf');
   const [key, setKey] = useState('mix_inverse_vol');
+  const top = useRef<HTMLDivElement>(null);
+  // Opened from a group's link: show that tab and scroll to it, clear of the sticky header.
+  useEffect(() => {
+    const go = () => {
+      const g = groupFromHash();
+      if (!g || !top.current) return;
+      setGroup(g);
+      const header = document.querySelector('.nav')?.getBoundingClientRect().height ?? 0;
+      window.scrollTo({ top: top.current.getBoundingClientRect().top + window.scrollY - header - 12 });
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, []);
   const inGroup = all.filter(s => s.group === group);
   const s = inGroup.find(x => x.key === key) ?? inGroup[0];
   const bench = s.bench ?? 'Cash';
@@ -55,11 +79,14 @@ function Explorer({ all }: { all: Strategy[] }) {
   const [about, status] = ABOUT[s.key] ?? ['', ''];
 
   return (
-    <div>
+    <div ref={top}>
       <div className="seg wrap" role="group" aria-label="Strategy group">
         {GROUPS.map(g => (
           <button key={g.key} type="button" aria-pressed={g.key === group}
-                  onClick={() => { setGroup(g.key); setKey(all.find(x => x.group === g.key)!.key); }}>{g.label}</button>
+                  onClick={() => {
+                    setGroup(g.key); setKey(all.find(x => x.group === g.key)!.key);
+                    history.replaceState(null, '', `#${g.hash}`);   // the tab's own link, without a jump
+                  }}>{g.label}</button>
         ))}
       </div>
       <div className="explore">

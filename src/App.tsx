@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { EMAIL, LINKEDIN, asset } from './lib';
 import Home from './pages/Home';
 import CardComps from './pages/CardComps';
-import Trading from './pages/Trading';
+import Trading, { TRADING_HASHES } from './pages/Trading';
 import Homes from './pages/Homes';
 
 const PAGES = [
@@ -11,12 +11,19 @@ const PAGES = [
   { path: 'homes', label: 'Homes', title: 'Homes Map', page: Homes },
 ];
 
-/** The route is the URL hash ("#/trading"), so GitHub Pages needs no rewrite rules. */
+/** The route is the URL hash ("#/trading"), so GitHub Pages needs no rewrite rules. A trading section's own
+ *  link ("#wheat") is the trading page too. */
 function useRoute() {
-  const read = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  const parts = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/);
+  const read = () => (TRADING_HASHES.includes(parts()[0]) ? 'trading' : parts()[0]);
   const [route, set] = useState(read);
   useEffect(() => {
-    const on = () => { set(read()); window.scrollTo(0, 0); };
+    const on = () => {
+      const [first, second] = parts();
+      const section = TRADING_HASHES.includes(first) || (first === 'trading' && !!second);
+      if (!section) window.scrollTo(0, 0);   // a page starts at the top; a section link scrolls to its section
+      set(read());
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
