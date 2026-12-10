@@ -73,7 +73,9 @@ function Explorer({ all, macro }: { all: Strategy[]; macro?: MacroReading | null
     window.addEventListener('hashchange', go);
     return () => window.removeEventListener('hashchange', go);
   }, []);
-  const inGroup = all.filter(s => s.group === group);
+  // Each tab lists its strategies by yearly return, highest first.
+  const ranked = (g: string) => all.filter(x => x.group === g).sort((a, b) => b.cagr - a.cagr);
+  const inGroup = ranked(group);
   const s = inGroup.find(x => x.key === key) ?? inGroup[0];
   const bench = s.bench ?? 'Cash';
   const showBench = s.key !== 'vt';
@@ -89,7 +91,7 @@ function Explorer({ all, macro }: { all: Strategy[]; macro?: MacroReading | null
         {GROUPS.map(g => (
           <button key={g.key} type="button" aria-pressed={g.key === group}
                   onClick={() => {
-                    setGroup(g.key); setKey(all.find(x => x.group === g.key)!.key);
+                    setGroup(g.key); setKey(ranked(g.key)[0].key);
                     history.replaceState(null, '', `#${g.hash}`);   // the tab's own link, without a jump
                   }}>{g.label}</button>
         ))}
