@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import LineChart from '../components/LineChart';
-import { Strategies, Strategy, asset, day, pct, useData } from '../lib';
+import { MacroReading, Strategies, Strategy, asset, day, pct, useData } from '../lib';
+import MacroReads from './MacroReads';
 
 // Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
 const GROUPS = [
@@ -21,23 +22,18 @@ function groupFromHash() {
 
 /** What each strategy does and where it stands: [rule in a sentence, status]. */
 const ABOUT: Record<string, [string, string]> = {
-  macro_rotation: ['Country and US-sector ETFs picked by OECD leading indicators as published at the time, with a three-rule risk switch into cash. Rule fixed before the first run.', 'Beats cash; the signals add nothing'],
-  macro_rotation_v2: ['The Train-period pick from 20 pre-registered weighting and cash settings: max-Sharpe weights with the same switch.', 'Failed its Test rules'],
+  macro_rotation_v2: ['Country and US-sector ETFs picked each month by OECD leading indicators as published at the time, weighted for the best return per unit of risk, with three warning rules that move part or all of it into cash. The version picked on Train from 20 pre-registered weighting and cash settings.', 'Beats cash; failed its Test rules'],
   mix_inverse_vol: ['The main portfolio: world shares, quality sectors and the listing fade, sized by inverse volatility each month from past data only.', 'Backtest, parts picked in-sample'],
   quality: ['The five US sector ETFs whose companies score highest on a quality composite built from SEC filings, re-picked each quarter.', 'Backtest, in-sample'],
-  value_quality: ['A fixed pairing of value and quality factor ETFs.', 'Backtest, in-sample'],
   factor_momentum: ['Rotates among factor ETFs by their recent momentum; cash when there is no signal.', 'Backtest, in-sample'],
-  capital: ['The five sectors returning the most to shareholders, by breadth across their companies, re-picked each quarter.', 'Backtest, in-sample'],
   vol_targeted_qqq: ['Nasdaq 100 scaled to a 10% volatility target from 20-day realised volatility, up to 1.5×, the rest in short Treasuries.', 'Backtest'],
-  mix_risk_parity: ['Every strategy in the catalogue with a history, each sized to add the same risk.', 'Backtest'],
-  vt: ['Vanguard Total World Stock, bought and held. The benchmark the ETF strategies have to beat.', 'Benchmark'],
   paper_flows: ['Two published month-end rebalancing rules on equity and Treasury futures (ES, ZN, ZB), held in micro contracts and never into delivery.', 'Paper trading since Oct 2026, decision Oct 2028'],
   farm_russia_wheat: ['Kansas City wheat futures, long or short from one USDA report to the next, on satellite greenness over Russia\'s southern wheat belt.', 'Pre-registered; not yet on paper'],
   paper_trend_overlay: ['Trend following across equity, bond, currency and commodity futures at 10% volatility, as an overlay on a world-share core.', 'Failed the deflated Sharpe rule; paper tracked'],
   paper_listing_fade: ['Short a coin a day after its Coinbase or Upbit listing notice, hedged with BTC, held 30 or 3 days. Chosen on Train, then one look at Test.', 'Passed its one-shot Test; paper trading'],
+  top_crypto_breakout: ['Six of the most traded coins, each bought when its daily close breaks 1.5 standard deviations above its 20-day average and sold when it closes back under the average. Chosen on Train (2017–22), then one look at Test.', 'Passed its one-shot Test'],
   btc_eth_vol_momentum: ['BTC and ETH sized by volatility-scaled momentum: decide at one daily close, fill at the next.', 'The rule the bot runs'],
   perp_gold_carry: ['Short the gold perpetual, hold tokenised gold, collect funding when it has been positive for 30 and 7 days.', 'Paper bot'],
-  paper_index_carry: ['The same carry rule on newly listed S&P 500, Nasdaq and silver perpetuals against their ETFs.', 'Paper; far too short to judge'],
 };
 
 const FIELDS = [
@@ -51,7 +47,11 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   return <div><b>{value}</b><span>{label}{sub && <><br />{sub}</>}</span></div>;
 }
 
-function Explorer({ all }: { all: Strategy[] }) {
+/** Names as the page shows them: one version of each strategy is shown, so its version number is left off. */
+const NAMES: Record<string, string> = { macro_rotation_v2: 'Macro rotation' };
+const named = (s: Strategy) => NAMES[s.key] ?? s.name;
+
+function Explorer({ all, macro }: { all: Strategy[]; macro?: MacroReading | null }) {
   const [group, setGroup] = useState(() => groupFromHash() ?? 'etf');
   const [key, setKey] = useState('mix_inverse_vol');
   const top = useRef<HTMLDivElement>(null);
@@ -78,7 +78,7 @@ function Explorer({ all }: { all: Strategy[] }) {
   const bench = s.bench ?? 'Cash';
   const showBench = s.key !== 'vt';
   const lines = [
-    { name: s.name.split(' · ')[0], color: 'var(--s1)', pts: s.pts.map(p => [p[0], p[1]] as [string, number]) },
+    { name: named(s).split(' · ')[0], color: 'var(--s1)', pts: s.pts.map(p => [p[0], p[1]] as [string, number]) },
     ...(showBench ? [{ name: bench, color: 'var(--s2)', pts: s.pts.map(p => [p[0], p[2]] as [string, number]) }] : []),
   ];
   const [about, status] = ABOUT[s.key] ?? ['', ''];
@@ -98,19 +98,19 @@ function Explorer({ all }: { all: Strategy[] }) {
         <div className="picklist" role="listbox" aria-label="Strategies">
           {inGroup.map(x => (
             <button key={x.key} type="button" role="option" aria-selected={x === s} onClick={() => setKey(x.key)} style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
-              <span><b>{x.name}</b><span className="mute small" style={{ display: 'block' }}>{x.from.slice(0, 4)} – {x.to.slice(0, 4)} · Sharpe {x.sharpe.toFixed(2)}</span></span>
+              <span><b>{named(x)}</b><span className="mute small" style={{ display: 'block' }}>{x.from.slice(0, 4)} – {x.to.slice(0, 4)} · Sharpe {x.sharpe.toFixed(2)}</span></span>
               <span className="num" style={{ fontWeight: 600 }}>{pct(x.cagr)}</span>
             </button>
           ))}
         </div>
         <div className="panel">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px 16px', alignItems: 'baseline' }}>
-            <h3>{s.name}: 1 grew to {s.pts[s.pts.length - 1][1].toFixed(2)}{showBench && <span className="mute" style={{ fontWeight: 400 }}> · {bench} {s.pts[s.pts.length - 1][2].toFixed(2)}</span>}</h3>
+            <h3>{named(s)}: 1 grew to {s.pts[s.pts.length - 1][1].toFixed(2)}{showBench && <span className="mute" style={{ fontWeight: 400 }}> · {bench} {s.pts[s.pts.length - 1][2].toFixed(2)}</span>}</h3>
             <span className="tag">{status}</span>
           </div>
           <p className="mute small" style={{ margin: '6px 0 10px', maxWidth: '80ch' }}>{about}</p>
           <div className="key">
-            <span><i style={{ background: 'var(--s1)' }} />{s.name}</span>
+            <span><i style={{ background: 'var(--s1)' }} />{named(s)}</span>
             {showBench && <span><i style={{ background: 'var(--s2)' }} />{bench}</span>}
           </div>
           <LineChart lines={lines} />
@@ -127,6 +127,7 @@ function Explorer({ all }: { all: Strategy[] }) {
           </ul>
         </div>
       </div>
+      {group === 'macro' && macro && <MacroReads m={macro} />}
       {group === 'futures' && (
         <div className="fields">
           <h3>What the wheat signal looks at</h3>
@@ -157,7 +158,7 @@ function Explorer({ all }: { all: Strategy[] }) {
 export default function Trading() {
   const { data, error } = useData<Strategies>('strategies.json');
   const pick = (key: string) => data?.strategies.find(s => s.key === key);
-  const main = pick('mix_inverse_vol'), flows = pick('paper_flows'), macro = pick('macro_rotation');
+  const main = pick('mix_inverse_vol'), flows = pick('paper_flows'), macro = pick('macro_rotation_v2');
   const span = (s: Strategy) => `${s.from.slice(0, 4)}–${s.to.slice(2, 4)}`;
   return (
     <main>
@@ -182,10 +183,10 @@ export default function Trading() {
 
       <section className="band">
         <div className="in sect">
-          <h2>Every strategy, with its caveats attached</h2>
-          <p className="sub">Growth of 1 after costs, against each strategy's own benchmark. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
+          <h2>Selected strategies, caveats attached</h2>
+          <p className="sub">Three or four per area{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against each strategy's own benchmark. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
           {error && <p className="bad">{error}</p>}
-          {data && <Explorer all={data.strategies} />}
+          {data && <Explorer all={data.strategies} macro={data.macro} />}
         </div>
       </section>
 

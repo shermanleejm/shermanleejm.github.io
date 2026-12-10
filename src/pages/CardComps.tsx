@@ -5,7 +5,7 @@ import { Match, Slab, match, readText } from '../scan';
 type Mode = 'buy' | 'sell';
 type Scan = { state: 'idle' } | { state: 'reading'; stage: string; share: number } | { state: 'done'; found: Match; text: string } | { state: 'failed'; why: string; text: string };
 
-const EXAMPLES = ['Charizard', 'Umbreon', 'SV2A 200', 'Gengar 30th', 'Pikachu promo'];
+const EXAMPLES = ['Charizard', 'Pikachu', 'Gengar', 'Umbreon', 'Mewtwo'];
 const SHOWN = 60;
 
 const LANDED = [

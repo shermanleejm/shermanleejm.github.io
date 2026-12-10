@@ -87,4 +87,14 @@ export type Strategies = {
   generated: string; total: number;
   helper: { lines: number; tests: number; jobs: number; writeups: number; commits: number };
   strategies: Strategy[];
+  macro?: MacroReading | null;
+};
+
+/** What the macro rotation read at the last month-end (Helper's macro_reading). */
+export type MacroReading = {
+  month_end: string; held_from: string; us_phase: string | null;
+  rules: { name: string; value: number; threshold: number; on: boolean; spells: [string, string][] }[];
+  countries: { iso: string; fund: string; month: string; value: number; prev: number; phase: string }[];
+  sectors: { name: string; fund: string }[];
+  held: Record<string, number>;
 };

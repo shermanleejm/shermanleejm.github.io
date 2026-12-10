@@ -41,6 +41,12 @@ const GIC = [
   'With quant researchers and portfolio managers, an AI tool that generates dashboards (ChatGPT and Tesseract OCR).',
 ];
 
+const ACCREDIFY = [
+  'Built Accredify Passport as a full-stack developer in Vue, TypeScript and Laravel.',
+  'Applied machine learning with network graphs in Python to cluster clients for better product recommendations.',
+  'Deployed and maintained the product on AWS (ECS, S3), with CI/CD through GitHub Actions.',
+];
+
 const count = (n: number | undefined) => (n == null ? '–' : n.toLocaleString('en-SG'));
 
 export default function Home() {
@@ -145,8 +151,14 @@ export default function Home() {
                     </td>
                   </tr>
                   <tr>
-                    <td><b>Earlier</b><div className="mute small">2021 – 2022</div></td>
-                    <td>Software engineer at Accredify; internships in equities technology at Bank of America and front-end at Bambu.</td>
+                    <td><b>Accredify</b><div className="mute small">2021 – 2022</div></td>
+                    <td>Software Engineer
+                      <ul className="tight">{ACCREDIFY.map(line => <li key={line}>{line}</li>)}</ul>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><b>Earlier</b><div className="mute small">2021</div></td>
+                    <td>Summer analyst in equities technology at Bank of America; front-end intern at Bambu.</td>
                   </tr>
                 </tbody>
               </table>

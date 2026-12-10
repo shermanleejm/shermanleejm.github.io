@@ -165,3 +165,11 @@ ol.steps li b{color:var(--ink);display:block}
 .readout{margin:-8px 0 16px;font-size:14px}
 .readout summary{cursor:pointer;color:var(--mute);font-weight:600}
 .readout pre{margin:8px 0 0;padding:10px 12px;background:var(--panel);border-radius:8px;max-height:180px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.reads h4{font:600 16px Inter,sans-serif;margin:16px 0 6px}
+.reads-table td,.reads-table th{vertical-align:top}
+.lights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.light{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.light .tag{margin-left:0}
+.tag.lit{color:var(--bad)}
+.tag.unlit{color:var(--mute)}
+@media(max-width:800px){.lights{grid-template-columns:1fr}}
