@@ -47,7 +47,31 @@ const column = (grades: string[], grade: number | null) =>
 /** Whether a slab on a shop's shelf ("PSA 9", "CGC 9.5") is of a price column's grade ("Grade 9": any grader's 9). */
 const ofGrade = (slab: string, grade: string) => (grade.startsWith('Grade ') ? slab.split(' ')[1] === grade.slice(6) : slab === grade);
 
-function Detail({ row, set, grades, mode, generated, slab }: { row: CardRow; set: SetRow; grades: string[]; mode: Mode; generated: string; slab: Slab | null }) {
+const LANGUAGE_ORDER = ['English', 'Japanese', 'Chinese', 'Korean'];
+
+/** The same art's other printings, each with what it sells for, against this card's price. */
+function Twins({ twins, sets, raw, onPick }: { twins: CardRow[]; sets: SetRow[]; raw: number; onPick: (id: number) => void }) {
+  const order = [...twins].sort((a, b) => LANGUAGE_ORDER.indexOf(sets[a[2]][1]) - LANGUAGE_ORDER.indexOf(sets[b[2]][1]) || a[4] - b[4]);
+  return (
+    <div>
+      <h3>Same art, other printings <span className="mute small" style={{ fontWeight: 400 }}>· what each sells for</span></h3>
+      <div className="twins">
+        {order.map(t => {
+          const s = sets[t[2]];
+          return (
+            <button key={t[0]} type="button" onClick={() => onPick(t[0])}>
+              <span><b>{s[1]}</b><span className="mute small" style={{ display: 'block' }}>{[s[0], s[2], t[3] && `#${t[3]}`].filter(Boolean).join(' · ')}</span></span>
+              <span className="num" style={{ fontWeight: 600, textAlign: 'right' }}>{t[4] ? sgd(t[4], false) : '–'}
+                {t[4] > 0 && raw > 0 && <span className="mute small" style={{ display: 'block', fontWeight: 400 }}>{signed(t[4] / raw - 1)} vs this</span>}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Detail({ row, set, grades, mode, generated, slab, twins, sets, onPick }: { row: CardRow; set: SetRow; grades: string[]; mode: Mode; generated: string; slab: Slab | null; twins: CardRow[]; sets: SetRow[]; onPick: (id: number) => void }) {
   const { data, error } = useData<SetFile>(`catalogue/sets/${set[3]}.json`);
   const [quote, setQuote] = useState('');
   const [grade, setGrade] = useState(() => column(grades, slab?.grade ?? null));      // 0 is the raw card
@@ -131,6 +155,8 @@ function Detail({ row, set, grades, mode, generated, slab }: { row: CardRow; set
           )}
         </div>
       </div>
+
+      {twins.length > 0 && <Twins twins={twins} sets={sets} raw={raw} onPick={onPick} />}
 
       {card && (
         <div className="cols2" style={{ gap: 24 }}>
@@ -224,7 +250,15 @@ export default function CardComps() {
     hits.sort((a, b) => b[5] - a[5] || b[4] - a[4]);
     return { cards: hits.slice(0, SHOWN), total: hits.length };
   }, [data, hay, q, scan]);
-  const row = found.cards.find(c => c[0] === picked) ?? found.cards[0];
+  const byId = useMemo(() => new Map((data?.cards ?? []).map(c => [c[0], c] as const)), [data]);
+  const twinsOf = useMemo(() => {
+    const groups = new Map<number, number[]>();
+    for (const group of data?.twins ?? []) for (const id of group) groups.set(id, group);
+    return groups;
+  }, [data]);
+  // A printing picked from a card's "same art" list may not be among the search's hits.
+  const row = found.cards.find(c => c[0] === picked) ?? (picked != null ? byId.get(picked) : undefined) ?? found.cards[0];
+  const twins = row ? (twinsOf.get(row[0]) ?? []).filter(id => id !== row[0]).map(id => byId.get(id)).filter((c): c is CardRow => !!c) : [];
 
   async function onPhoto(file: File | undefined) {
     if (!file || !data) return;
@@ -321,7 +355,7 @@ export default function CardComps() {
                 {!found.cards.length && <p className="mute" style={{ padding: 12 }}>No card matches. Try fewer words, or the card's number.</p>}
               </div>
               {row && <Detail key={`${row[0]} ${scan.state}`} row={row} set={data.sets[row[2]]} grades={data.grades} mode={mode} generated={data.generated}
-                              slab={scan.state === 'done' ? scan.found.slab : null} />}
+                              slab={scan.state === 'done' ? scan.found.slab : null} twins={twins} sets={data.sets} onPick={setPicked} />}
             </div>
           )}
         </div>

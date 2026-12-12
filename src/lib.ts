@@ -58,6 +58,8 @@ export type Catalogue = {
   generated: string; usd_to_sgd: number; grades: string[]; featured: number;
   counts: { cards: number; with_sales: number; with_shops: number; shop_prices: number; slabs: number };
   sets: SetRow[]; cards: CardRow[];
+  /** Groups of card ids printing the same art (English, Japanese and Chinese copies, reprints): Tag Team GX so far. */
+  twins?: number[][];
 };
 /** One card in its set's file. */
 export type CardDetail = {
