@@ -6,7 +6,7 @@ import VolSpyReads from './VolSpyReads';
 
 // Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
 const GROUPS = [
-  { key: 'macro', label: 'Macro rotation', hash: 'macro' },
+  { key: 'macro', label: 'Macro', hash: 'macro' },
   { key: 'etf', label: 'ETF strategies', hash: 'etf' },
   { key: 'futures', label: 'CME futures', hash: 'wheat' },
   { key: 'crypto', label: 'Crypto and perps', hash: 'crypto' },
@@ -131,7 +131,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
           </ul>
         </div>
       </div>
-      {group === 'macro' && macro && <MacroReads m={macro} />}
+      {s.key === 'macro_rotation_v2' && macro && <MacroReads m={macro} />}
       {s.key === 'vol_managed_spy' && volSpy && <VolSpyReads v={volSpy} />}
       {group === 'futures' && (
         <div className="fields">
