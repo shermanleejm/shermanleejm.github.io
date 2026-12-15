@@ -176,3 +176,6 @@ ol.steps li b{color:var(--ink);display:block}
 .tag.lit{color:var(--bad)}
 .tag.unlit{color:var(--mute)}
 @media(max-width:800px){.lights{grid-template-columns:1fr}}
+.vol-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:14px}
+.vol-charts .fig{min-height:260px}
+@media(max-width:900px){.vol-charts{grid-template-columns:minmax(0,1fr)}}

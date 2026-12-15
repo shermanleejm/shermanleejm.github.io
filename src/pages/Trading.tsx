@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import LineChart from '../components/LineChart';
-import { MacroReading, Strategies, Strategy, asset, day, pct, useData } from '../lib';
+import { MacroReading, Strategies, Strategy, VolSpyReading, asset, day, pct, useData } from '../lib';
 import MacroReads from './MacroReads';
+import VolSpyReads from './VolSpyReads';
 
 // Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
 const GROUPS = [
@@ -27,6 +28,7 @@ const ABOUT: Record<string, [string, string]> = {
   quality: ['The five US sector ETFs whose companies score highest on a quality composite built from SEC filings, re-picked each quarter.', 'Backtest, in-sample'],
   factor_momentum: ['Rotates among factor ETFs by their recent momentum; cash when there is no signal.', 'Backtest, in-sample'],
   vol_targeted_qqq: ['Nasdaq 100 scaled to a 10% volatility target from 20-day realised volatility, up to 1.5×, the rest in short Treasuries.', 'Backtest'],
+  vol_managed_spy: ['The S&P 500 (SPY) held in proportion to 1 ÷ last month’s realised variance against its long-run average, re-set each month-end, up to 1.5×, the rest in T-bills. A published rule (Moreira & Muir, 2017), run with only data known at each month-end.', 'Published 2017; the years since are out of sample'],
   paper_flows: ['Two published month-end rebalancing rules on equity and Treasury futures (ES, ZN, ZB), held in micro contracts and never into delivery.', 'Paper trading since Oct 2026, decision Oct 2028'],
   farm_russia_wheat: ['Kansas City wheat futures, long or short from one USDA report to the next, on satellite greenness over Russia\'s southern wheat belt.', 'Pre-registered; not yet on paper'],
   paper_trend_overlay: ['Trend following across equity, bond, currency and commodity futures at 10% volatility, as an overlay on a world-share core.', 'Failed the deflated Sharpe rule; paper tracked'],
@@ -51,7 +53,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 const NAMES: Record<string, string> = { macro_rotation_v2: 'Macro rotation' };
 const named = (s: Strategy) => NAMES[s.key] ?? s.name;
 
-function Explorer({ all, macro }: { all: Strategy[]; macro?: MacroReading | null }) {
+function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReading | null; volSpy?: VolSpyReading | null }) {
   const [group, setGroup] = useState(() => groupFromHash() ?? 'etf');
   const [key, setKey] = useState('mix_inverse_vol');
   const top = useRef<HTMLDivElement>(null);
@@ -130,6 +132,7 @@ function Explorer({ all, macro }: { all: Strategy[]; macro?: MacroReading | null
         </div>
       </div>
       {group === 'macro' && macro && <MacroReads m={macro} />}
+      {s.key === 'vol_managed_spy' && volSpy && <VolSpyReads v={volSpy} />}
       {group === 'futures' && (
         <div className="fields">
           <h3>What the wheat signal looks at</h3>
@@ -186,9 +189,9 @@ export default function Trading() {
       <section className="band">
         <div className="in sect">
           <h2>Selected strategies, caveats attached</h2>
-          <p className="sub">Three or four per area{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against each strategy's own benchmark. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
+          <p className="sub">A few per area{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against each strategy's own benchmark. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
           {error && <p className="bad">{error}</p>}
-          {data && <Explorer all={data.strategies} macro={data.macro} />}
+          {data && <Explorer all={data.strategies} macro={data.macro} volSpy={data.vol_spy} />}
         </div>
       </section>
 

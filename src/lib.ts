@@ -90,6 +90,13 @@ export type Strategies = {
   helper: { lines: number; tests: number; jobs: number; writeups: number; commits: number };
   strategies: Strategy[];
   macro?: MacroReading | null;
+  vol_spy?: VolSpyReading | null;
+};
+
+/** What Vol-managed SPY read at the last month-end (Helper's vol_spy_reading). */
+export type VolSpyReading = {
+  month_end: string; realised_vol: number; longrun_vol: number; exposure: number; cap: number; warmup: number;
+  months: [string, number, number, number][];   // month decided ("YYYY-MM"), exposure set, realised vol, long-run vol
 };
 
 /** What the macro rotation read at the last month-end (Helper's macro_reading). */

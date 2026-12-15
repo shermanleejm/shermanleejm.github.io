@@ -18,7 +18,12 @@ function ticks(lo: number, hi: number, count: number) {
  * Growth of 1 over time. The first line is the subject and gets the colour; the rest stay quiet.
  * `mini` draws the lines alone, for a thumbnail.
  */
-export default function LineChart({ lines, mini = false, unit = '×' }: { lines: Line[]; mini?: boolean; unit?: string }) {
+export default function LineChart({ lines, mini = false, unit = '×', when = day, fmt, label = 'growth of 1' }: {
+  lines: Line[]; mini?: boolean; unit?: string;
+  when?: (iso: string) => string;            // the tooltip's heading for a point's date
+  fmt?: (v: number) => string;               // a value in the tooltip; default two decimals and the unit
+  label?: string;                            // what the lines measure, for screen readers
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [hover, setHover] = useState<number | null>(null);
@@ -70,7 +75,7 @@ export default function LineChart({ lines, mini = false, unit = '×' }: { lines:
     <div className="fig" ref={box} style={mini ? { minHeight: 0, height: '100%' } : undefined}
          onPointerMove={move} onPointerLeave={() => setHover(null)}>
       {g && (
-        <svg role="img" aria-label={`${lines.map(l => l.name).join(' against ')}, growth of 1`}>
+        <svg role="img" aria-label={`${lines.map(l => l.name).join(' against ')}, ${label}`}>
           {!mini && g.yticks.map(v => (
             <g key={v}>
               <line x1={g.m.l} x2={g.w - g.m.r} y1={g.y(v)} y2={g.y(v)} stroke="var(--line)" strokeWidth={1} />
@@ -97,10 +102,10 @@ export default function LineChart({ lines, mini = false, unit = '×' }: { lines:
       )}
       {at && g && (
         <div className="tip" style={{ left: tipLeft, top: g.m.t }}>
-          <b>{day(at[0])}</b>
+          <b>{when(at[0])}</b>
           {lines.map(l => l.pts[hover!] && (
             <div key={l.name}><i style={{ display: 'inline-block', width: 10, height: 3, background: l.color, verticalAlign: 'middle', marginRight: 6 }} />
-              {l.name}: <span className="num">{l.pts[hover!][1].toFixed(2)}{unit}</span></div>
+              {l.name}: <span className="num">{fmt ? fmt(l.pts[hover!][1]) : `${l.pts[hover!][1].toFixed(2)}${unit}`}</span></div>
           ))}
         </div>
       )}
