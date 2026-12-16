@@ -5,20 +5,20 @@ import MacroReads from './MacroReads';
 import VolSpyReads from './VolSpyReads';
 
 // Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
+// ETF and macro strategies share one tab since 16 Dec 2026; "#macro" still opens it.
 const GROUPS = [
-  { key: 'macro', label: 'Macro', hash: 'macro' },
-  { key: 'etf', label: 'ETF strategies', hash: 'etf' },
+  { key: 'etf', label: 'ETFs and macro', hash: 'etf', also: ['macro'] },
   { key: 'futures', label: 'CME futures', hash: 'wheat' },
   { key: 'crypto', label: 'Crypto and perps', hash: 'crypto' },
 ];
 /** Hashes that belong to this page, for the router: each group's link and its key. */
-export const TRADING_HASHES = GROUPS.flatMap(g => [g.hash, g.key]);
+export const TRADING_HASHES = GROUPS.flatMap(g => [g.hash, g.key, ...(g.also ?? [])]);
 
 /** The group named in the URL, if any. */
 function groupFromHash() {
   const [first, second] = window.location.hash.replace(/^#\/?/, '').split(/[/?]/);
   const h = first === 'trading' ? second : first;
-  return GROUPS.find(g => g.hash === h || g.key === h)?.key;
+  return GROUPS.find(g => g.hash === h || g.key === h || (g.also ?? []).includes(h))?.key;
 }
 
 /** What each strategy does and where it stands: [rule in a sentence, status]. */
@@ -44,6 +44,9 @@ const FIELDS = [
   { file: 'russia_2.jpg', when: '2 Jul 2026', stage: 'Ripening', ndvi: '0.30' },
   { file: 'russia_3.jpg', when: '8 Aug 2026', stage: 'Harvested', ndvi: '0.24' },
 ];
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fall = (v: number) => pct(v, 0).replace('-', '−');
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return <div><b>{value}</b><span>{label}{sub && <><br />{sub}</>}</span></div>;
@@ -76,14 +79,18 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
     return () => window.removeEventListener('hashchange', go);
   }, []);
   // Each tab lists its strategies by yearly return, highest first.
-  const ranked = (g: string) => all.filter(x => x.group === g).sort((a, b) => b.cagr - a.cagr);
+  const ranked = (g: string) => all.filter(x => x.group === g && x.shown !== false).sort((a, b) => b.cagr - a.cagr);
   const inGroup = ranked(group);
   const s = inGroup.find(x => x.key === key) ?? inGroup[0];
-  const bench = s.bench ?? 'Cash';
+  const bench = s.bench ?? 'VT';
+  // VT starts in June 2008: an older strategy is compared with it over the years they share.
+  const late = !!s.bench_from && s.bench_from > s.from;
+  const since = late ? `${MON[+s.bench_from!.slice(5, 7) - 1]} ${s.bench_from!.slice(0, 4)}` : '';
+  const last = s.pts[s.pts.length - 1];
   const showBench = s.key !== 'vt';
   const lines = [
     { name: named(s).split(' · ')[0], color: 'var(--s1)', pts: s.pts.map(p => [p[0], p[1]] as [string, number]) },
-    ...(showBench ? [{ name: bench, color: 'var(--s2)', pts: s.pts.map(p => [p[0], p[2]] as [string, number]) }] : []),
+    ...(showBench ? [{ name: bench, color: 'var(--s2)', pts: s.pts.filter(p => p[2] != null).map(p => [p[0], p[2]!] as [string, number]) }] : []),
   ];
   const [about, status] = ABOUT[s.key] ?? ['', ''];
 
@@ -109,19 +116,19 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
         </div>
         <div className="panel">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px 16px', alignItems: 'baseline' }}>
-            <h3>{named(s)}: 1 grew to {s.pts[s.pts.length - 1][1].toFixed(2)}{showBench && <span className="mute" style={{ fontWeight: 400 }}> · {bench} {s.pts[s.pts.length - 1][2].toFixed(2)}</span>}</h3>
+            <h3>{named(s)}: 1 grew to {last[1].toFixed(2)}{showBench && !late && last[2] != null && <span className="mute" style={{ fontWeight: 400 }}> · {bench} {last[2].toFixed(2)}</span>}</h3>
             <span className="tag">{status}</span>
           </div>
           <p className="mute small" style={{ margin: '6px 0 10px', maxWidth: '80ch' }}>{about}</p>
           <div className="key">
             <span><i style={{ background: 'var(--s1)' }} />{named(s)}</span>
-            {showBench && <span><i style={{ background: 'var(--s2)' }} />{bench}</span>}
+            {showBench && <span><i style={{ background: 'var(--s2)' }} />{bench}{late && `, from ${since}, starting level with it`}</span>}
           </div>
           <LineChart lines={lines} />
           <div className="figs five" style={{ marginTop: 10, borderTopColor: 'var(--line)' }}>
-            <Stat label="a year, after costs" value={pct(s.cagr)} sub={s.bench_cagr != null && showBench ? `${bench} ${pct(s.bench_cagr)}` : undefined} />
+            <Stat label="a year, after costs" value={pct(s.cagr)} sub={s.bench_cagr != null && showBench ? (late ? `from ${since}: ${pct(s.same_cagr!)}, ${bench} ${pct(s.bench_cagr)}` : `${bench} ${pct(s.bench_cagr)}`) : undefined} />
             <Stat label="Sharpe over T-bills" value={s.sharpe.toFixed(2)} />
-            <Stat label="worst fall" value={pct(s.max_dd, 0).replace('-', '−')} sub={s.bench_max_dd && showBench ? `${bench} ${pct(s.bench_max_dd, 0).replace('-', '−')}` : undefined} />
+            <Stat label="worst fall" value={pct(s.max_dd, 0).replace('-', '−')} sub={s.bench_max_dd != null && showBench ? (late ? `from ${since}: ${fall(s.same_max_dd!)}, ${bench} ${fall(s.bench_max_dd)}` : `${bench} ${fall(s.bench_max_dd)}`) : undefined} />
             <Stat label="volatility" value={pct(s.vol)} />
             <Stat label="of history" value={`${s.years.toFixed(1)} yrs`} sub={`to ${day(s.to)}`} />
           </div>
@@ -163,7 +170,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
 export default function Trading() {
   const { data, error } = useData<Strategies>('strategies.json');
   const pick = (key: string) => data?.strategies.find(s => s.key === key);
-  const main = pick('mix_inverse_vol'), flows = pick('paper_flows'), macro = pick('macro_rotation_v2');
+  const main = pick('mix_inverse_vol'), flows = pick('paper_flows');
   const span = (s: Strategy) => `${s.from.slice(0, 4)}–${s.to.slice(2, 4)}`;
   return (
     <main>
@@ -179,7 +186,7 @@ export default function Trading() {
           <div className="figs">
             <Stat value={main ? pct(main.cagr) : '–'} label={`a year, main portfolio, ${main ? span(main) : ''}`} sub={main?.bench_cagr != null ? `world shares ${pct(main.bench_cagr)}` : undefined} />
             <Stat value={flows ? flows.sharpe.toFixed(2) : '–'} label={`Sharpe, rebalancing flows on CME futures, ${flows ? span(flows) : ''}`} />
-            <Stat value={macro ? pct(macro.max_dd, 0).replace('-', '−') : '–'} label="macro rotation's worst fall" sub="same funds held: −58%" />
+            <Stat value={main ? fall(main.max_dd) : '–'} label="main portfolio's worst fall" sub={main?.bench_max_dd != null ? `world shares ${fall(main.bench_max_dd)}` : undefined} />
             <Stat value={data ? String(data.total) : '–'} label="strategies in the catalogue, one harness" />
             <Stat value={data ? String(data.helper.writeups) : '–'} label="written tests, most of them fails" />
           </div>
@@ -189,7 +196,7 @@ export default function Trading() {
       <section className="band">
         <div className="in sect">
           <h2>Selected strategies, caveats attached</h2>
-          <p className="sub">A few per area{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against each strategy's own benchmark. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
+          <p className="sub">Up to four per area, the best by yearly return{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against world shares (VT) throughout. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
           {error && <p className="bad">{error}</p>}
           {data && <Explorer all={data.strategies} macro={data.macro} volSpy={data.vol_spy} />}
         </div>

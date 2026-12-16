@@ -69,6 +69,8 @@ export default function LineChart({ lines, mini = false, unit = '×', when = day
   };
 
   const at = hover != null && g ? lines[0].pts[hover] : null;
+  // Each line's value on the hovered date: a line may start later than the first (a benchmark with less history).
+  const valueAt = (l: Line) => (at ? l.pts.find(p => p[0] === at[0])?.[1] : undefined);
   const tipLeft = at && g ? Math.min(Math.max(g.x(at[0]) + 12, 4), g.w - 190) : 0;
 
   return (
@@ -93,8 +95,8 @@ export default function LineChart({ lines, mini = false, unit = '×', when = day
           {at && (
             <g>
               <line x1={g.x(at[0])} x2={g.x(at[0])} y1={g.m.t} y2={g.h - g.m.b} stroke="var(--mute)" strokeWidth={1} />
-              {lines.map(l => l.pts[hover!] && (
-                <circle key={l.name} cx={g.x(at[0])} cy={g.y(l.pts[hover!][1])} r={4.5} fill={l.color} stroke="var(--bg)" strokeWidth={2} />
+              {lines.map(l => valueAt(l) != null && (
+                <circle key={l.name} cx={g.x(at[0])} cy={g.y(valueAt(l)!)} r={4.5} fill={l.color} stroke="var(--bg)" strokeWidth={2} />
               ))}
             </g>
           )}
@@ -103,10 +105,10 @@ export default function LineChart({ lines, mini = false, unit = '×', when = day
       {at && g && (
         <div className="tip" style={{ left: tipLeft, top: g.m.t }}>
           <b>{when(at[0])}</b>
-          {lines.map(l => l.pts[hover!] && (
+          {lines.map(l => { const v = valueAt(l); return v != null && (
             <div key={l.name}><i style={{ display: 'inline-block', width: 10, height: 3, background: l.color, verticalAlign: 'middle', marginRight: 6 }} />
-              {l.name}: <span className="num">{fmt ? fmt(l.pts[hover!][1]) : `${l.pts[hover!][1].toFixed(2)}${unit}`}</span></div>
-          ))}
+              {l.name}: <span className="num">{fmt ? fmt(v) : `${v.toFixed(2)}${unit}`}</span></div>
+          ); })}
         </div>
       )}
     </div>

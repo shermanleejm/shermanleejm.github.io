@@ -97,14 +97,14 @@ export default function Home() {
             <div className="pic">
               {main && <LineChart mini lines={[
                 { name: main.name, color: 'var(--s1)', pts: main.pts.map(p => [p[0], p[1]]) },
-                { name: 'VT', color: 'var(--s2)', pts: main.pts.map(p => [p[0], p[2]]) },
+                { name: 'VT', color: 'var(--s2)', pts: main.pts.filter(p => p[2] != null).map(p => [p[0], p[2]!]) },
               ]} />}
               {main && <div className="small" style={{ position: 'absolute', left: 12, top: 10, fontWeight: 600 }}>
-                Main portfolio {main.pts[main.pts.length - 1][1].toFixed(1)}× <span className="mute">· world shares {main.pts[main.pts.length - 1][2].toFixed(1)}×</span>
+                Main portfolio {main.pts[main.pts.length - 1][1].toFixed(1)}× <span className="mute">· world shares {(main.pts[main.pts.length - 1][2] ?? 0).toFixed(1)}×</span>
               </div>}
             </div>
             <h3>Trading research</h3>
-            <p>Macro rotation, ETF, CME futures and crypto perp strategies on one test harness, each with its rules written before the result, and the fails published.</p>
+            <p>ETF and macro, CME futures and crypto perp strategies on one test harness, each with its rules written before the result, and the fails published.</p>
             <span className="open">See the strategies</span>
           </a>
           <a className="panel proj" href="#/homes">
