@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import LineChart from '../components/LineChart';
 import { MacroReading, Strategies, Strategy, VolSpyReading, asset, day, pct, useData } from '../lib';
 import MacroReads from './MacroReads';
+import OptionLength from './OptionLength';
 import VolSpyReads from './VolSpyReads';
 
 // Each group has its own link: "#wheat" (or "#/trading/wheat") opens the page on that tab.
@@ -202,6 +203,7 @@ export default function Trading() {
         </div>
       </section>
 
+      <OptionLength />
     </main>
   );
 }
