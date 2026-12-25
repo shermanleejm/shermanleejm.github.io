@@ -111,7 +111,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
           {inGroup.map(x => (
             <button key={x.key} type="button" role="option" aria-selected={x === s} onClick={() => setKey(x.key)} style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
               <span><b>{named(x)}</b><span className="mute small" style={{ display: 'block' }}>{x.from.slice(0, 4)} – {x.to.slice(0, 4)} · Sharpe {x.sharpe.toFixed(2)}</span></span>
-              <span className="num" style={{ fontWeight: 600 }}>{pct(x.cagr)}</span>
+              <span className="num" style={{ fontWeight: 600, textAlign: 'right' }}>{pct(x.cagr)}<span className="mute small" style={{ display: 'block', fontWeight: 400 }}>a year</span></span>
             </button>
           ))}
         </div>
