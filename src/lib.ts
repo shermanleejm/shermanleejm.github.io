@@ -84,7 +84,7 @@ export type Strategy = {
   bench: string | null; bench_cagr: number | null; bench_max_dd: number | null;
   /** The first day the benchmark (VT, from June 2008) and the strategy share; both are measured from it. */
   bench_from?: string; same_cagr?: number; same_max_dd?: number;
-  /** One of its tab's four best by yearly return; the rest are exported for the headline figures only. */
+  /** One of its tab's four best by CAGR; the rest are exported for the headline figures only. */
   shown?: boolean;
   p_cash: number | null; costs: string; notes: string[];
   pts: [string, number, number | null][];      // date, strategy, benchmark (null before the benchmark starts)

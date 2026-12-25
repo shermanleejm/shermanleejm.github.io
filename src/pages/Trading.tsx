@@ -47,6 +47,8 @@ const FIELDS = [
 ];
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Helper's notes write a compound return as "15.9% a year"; the page calls it CAGR throughout. */
+const asCagr = (note: string) => note.replace(/(\d%) a year\b/g, '$1 CAGR');
 const fall = (v: number) => pct(v, 0).replace('-', '−');
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -79,7 +81,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
     window.addEventListener('hashchange', go);
     return () => window.removeEventListener('hashchange', go);
   }, []);
-  // Each tab lists its strategies by yearly return, highest first.
+  // Each tab lists its strategies by CAGR, highest first.
   const ranked = (g: string) => all.filter(x => x.group === g && x.shown !== false).sort((a, b) => b.cagr - a.cagr);
   const inGroup = ranked(group);
   const s = inGroup.find(x => x.key === key) ?? inGroup[0];
@@ -111,7 +113,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
           {inGroup.map(x => (
             <button key={x.key} type="button" role="option" aria-selected={x === s} onClick={() => setKey(x.key)} style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
               <span><b>{named(x)}</b><span className="mute small" style={{ display: 'block' }}>{x.from.slice(0, 4)} – {x.to.slice(0, 4)} · Sharpe {x.sharpe.toFixed(2)}</span></span>
-              <span className="num" style={{ fontWeight: 600, textAlign: 'right' }}>{pct(x.cagr)}<span className="mute small" style={{ display: 'block', fontWeight: 400 }}>a year</span></span>
+              <span className="num" style={{ fontWeight: 600, textAlign: 'right' }}>{pct(x.cagr)}<span className="mute small" style={{ display: 'block', fontWeight: 400 }}>CAGR</span></span>
             </button>
           ))}
         </div>
@@ -127,7 +129,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
           </div>
           <LineChart lines={lines} />
           <div className="figs five" style={{ marginTop: 10, borderTopColor: 'var(--line)' }}>
-            <Stat label="a year, after costs" value={pct(s.cagr)} sub={s.bench_cagr != null && showBench ? (late ? `from ${since}: ${pct(s.same_cagr!)}, ${bench} ${pct(s.bench_cagr)}` : `${bench} ${pct(s.bench_cagr)}`) : undefined} />
+            <Stat label="CAGR, after costs" value={pct(s.cagr)} sub={s.bench_cagr != null && showBench ? (late ? `from ${since}: ${pct(s.same_cagr!)}, ${bench} ${pct(s.bench_cagr)}` : `${bench} ${pct(s.bench_cagr)}`) : undefined} />
             <Stat label="Sharpe over T-bills" value={s.sharpe.toFixed(2)} />
             <Stat label="worst fall" value={pct(s.max_dd, 0).replace('-', '−')} sub={s.bench_max_dd != null && showBench ? (late ? `from ${since}: ${fall(s.same_max_dd!)}, ${bench} ${fall(s.bench_max_dd)}` : `${bench} ${fall(s.bench_max_dd)}`) : undefined} />
             <Stat label="volatility" value={pct(s.vol)} />
@@ -135,7 +137,7 @@ function Explorer({ all, macro, volSpy }: { all: Strategy[]; macro?: MacroReadin
           </div>
           <ul className="tight">
             <li>Costs charged: {s.costs}.</li>
-            {s.notes.map((n, i) => <li key={i}>{n}</li>)}
+            {s.notes.map((n, i) => <li key={i}>{asCagr(n)}</li>)}
           </ul>
         </div>
       </div>
@@ -185,7 +187,7 @@ export default function Trading() {
             </p>
           </div>
           <div className="figs">
-            <Stat value={main ? pct(main.cagr) : '–'} label={`a year, main portfolio, ${main ? span(main) : ''}`} sub={main?.bench_cagr != null ? `world shares ${pct(main.bench_cagr)}` : undefined} />
+            <Stat value={main ? pct(main.cagr) : '–'} label={`CAGR, main portfolio, ${main ? span(main) : ''}`} sub={main?.bench_cagr != null ? `world shares ${pct(main.bench_cagr)}` : undefined} />
             <Stat value={flows ? flows.sharpe.toFixed(2) : '–'} label={`Sharpe, rebalancing flows on CME futures, ${flows ? span(flows) : ''}`} />
             <Stat value={main ? fall(main.max_dd) : '–'} label="main portfolio's worst fall" sub={main?.bench_max_dd != null ? `world shares ${fall(main.bench_max_dd)}` : undefined} />
             <Stat value={data ? String(data.total) : '–'} label="strategies in the catalogue, one harness" />
@@ -197,7 +199,7 @@ export default function Trading() {
       <section className="band">
         <div className="in sect">
           <h2>Selected strategies, caveats attached</h2>
-          <p className="sub">Up to four per area, the best by yearly return{data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against world shares (VT) throughout. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
+          <p className="sub">Up to four per area, the best by CAGR (compound yearly growth){data ? `, from the ${data.total} in the catalogue` : ''}. Growth of 1 after costs, against world shares (VT) throughout. The notes under the chart are the ones the catalogue shows me; nothing is trimmed for this page.</p>
           {error && <p className="bad">{error}</p>}
           {data && <Explorer all={data.strategies} macro={data.macro} volSpy={data.vol_spy} />}
         </div>
